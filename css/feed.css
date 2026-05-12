@@ -1,0 +1,129 @@
+/* ============================================
+   SIMULADOR INSTAGRAM — FEED GRID
+   ============================================ */
+
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.feed-grid__item {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--ig-bg-tertiary);
+}
+
+#reels-grid .feed-grid__item {
+  aspect-ratio: 9 / 16;
+}
+
+.feed-grid__item img,
+.feed-grid__item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--ig-transition-base);
+}
+
+.feed-grid__item:hover img,
+.feed-grid__item:hover video {
+  transform: scale(1.02);
+}
+
+/* Overlay en hover (desktop) */
+.feed-grid__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ig-space-6);
+  opacity: 0;
+  transition: opacity var(--ig-transition-fast);
+}
+
+.feed-grid__item:hover .feed-grid__overlay {
+  opacity: 1;
+}
+
+.feed-grid__stat {
+  display: flex;
+  align-items: center;
+  gap: var(--ig-space-2);
+  color: #fff;
+  font-weight: var(--ig-font-weight-bold);
+  font-size: var(--ig-font-size-base);
+}
+
+.feed-grid__stat svg {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+}
+
+/* Badges en esquina */
+.feed-grid__badge {
+  position: absolute;
+  top: var(--ig-space-2);
+  right: var(--ig-space-2);
+}
+
+.feed-grid__badge svg {
+  width: 20px;
+  height: 20px;
+  fill: #fff;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
+}
+
+/* Empty state */
+.feed-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ig-space-12) var(--ig-space-4);
+  text-align: center;
+}
+
+.feed-empty__icon {
+  width: 62px;
+  height: 62px;
+  border: 2px solid var(--ig-text-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--ig-space-4);
+}
+
+.feed-empty__icon svg {
+  width: 32px;
+  height: 32px;
+  fill: var(--ig-text-primary);
+}
+
+.feed-empty__title {
+  font-size: var(--ig-font-size-xxl);
+  font-weight: var(--ig-font-weight-bold);
+  margin-bottom: var(--ig-space-2);
+}
+
+.feed-empty__text {
+  font-size: var(--ig-font-size-base);
+  color: var(--ig-text-secondary);
+  max-width: 300px;
+}
+
+/* Drag indicator */
+.feed-grid__item.dragging {
+  opacity: 0.5;
+  border: 2px dashed var(--ig-blue);
+}
+
+.feed-grid__item.drag-over {
+  border: 2px solid var(--ig-blue);
+}

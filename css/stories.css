@@ -1,0 +1,195 @@
+/* ============================================
+   SIMULADOR INSTAGRAM — STORIES
+   ============================================ */
+
+/* Bandeja horizontal */
+.stories-tray {
+  display: flex;
+  gap: var(--ig-space-3);
+  padding: var(--ig-space-3) var(--ig-space-4);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--ig-border);
+}
+
+.story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ig-space-1);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.story-item__ring {
+  width: calc(var(--ig-avatar-story) + 8px);
+  height: calc(var(--ig-avatar-story) + 8px);
+  border-radius: 50%;
+  background: var(--ig-story-gradient-active);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--ig-transition-fast);
+}
+
+.story-item:active .story-item__ring { transform: scale(0.93); }
+
+.story-item--seen .story-item__ring {
+  background: var(--ig-border-light);
+}
+
+.story-item__ring-inner {
+  width: calc(var(--ig-avatar-story) + 2px);
+  height: calc(var(--ig-avatar-story) + 2px);
+  border-radius: 50%;
+  background: var(--ig-bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.story-item__avatar {
+  width: var(--ig-avatar-story);
+  height: var(--ig-avatar-story);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.story-item__add {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ig-blue);
+  border: 2px solid var(--ig-bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.story-item__add svg { width: 12px; height: 12px; fill: #fff; }
+
+.story-item__name {
+  font-size: var(--ig-font-size-xs);
+  color: var(--ig-text-primary);
+  max-width: 66px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Story Viewer (Fullscreen) ── */
+.story-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ig-z-story);
+  background: #000;
+  display: none;
+  flex-direction: column;
+}
+
+.story-viewer.active { display: flex; }
+
+.story-viewer__progress {
+  display: flex;
+  gap: 3px;
+  padding: var(--ig-space-2) var(--ig-space-3);
+  padding-top: calc(var(--ig-space-2) + env(safe-area-inset-top, 0px));
+  z-index: 2;
+}
+
+.story-viewer__progress-bar {
+  flex: 1;
+  height: 2px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.story-viewer__progress-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 1px;
+  width: 0;
+  transition: none;
+}
+
+.story-viewer__progress-fill.animating {
+  animation: storyProgress linear forwards;
+}
+
+.story-viewer__progress-fill.complete { width: 100%; }
+
+.story-viewer__header {
+  display: flex;
+  align-items: center;
+  gap: var(--ig-space-3);
+  padding: var(--ig-space-2) var(--ig-space-3);
+  z-index: 2;
+}
+
+.story-viewer__user-avatar {
+  width: var(--ig-avatar-sm);
+  height: var(--ig-avatar-sm);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.story-viewer__username {
+  font-size: var(--ig-font-size-base);
+  font-weight: var(--ig-font-weight-semibold);
+  color: #fff;
+}
+
+.story-viewer__time {
+  font-size: var(--ig-font-size-sm);
+  color: rgba(255,255,255,0.6);
+}
+
+.story-viewer__close {
+  margin-left: auto;
+  padding: var(--ig-space-2);
+}
+
+.story-viewer__close svg { width: 24px; height: 24px; fill: #fff; }
+
+.story-viewer__content {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.story-viewer__media {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.story-viewer__media--cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Touch zones */
+.story-viewer__touch-left,
+.story-viewer__touch-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 35%;
+  z-index: 1;
+}
+
+.story-viewer__touch-left { left: 0; }
+.story-viewer__touch-right { right: 0; }
+
+/* Paused state */
+.story-viewer.paused .story-viewer__progress-fill.animating { animation-play-state: paused; }
+.story-viewer.paused .story-viewer__header { opacity: 0; transition: opacity 200ms; }
+.story-viewer.paused .story-viewer__progress { opacity: 0; transition: opacity 200ms; }

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>Supersnow</title>
+  <meta name="description" content="Visualizador del perfil de Supersnow LATAM">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/feed.css">
+  <link rel="stylesheet" href="css/stories.css">
+  <link rel="stylesheet" href="css/reels.css">
+  <link rel="stylesheet" href="css/modals.css">
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <style>
+    /* Estilos del Login PWA */
+    #pwa-login {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--ig-bg-primary);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.3s ease;
+    }
+    .pwa-login__logo {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      border: 2px solid var(--ig-border);
+      padding: 10px;
+    }
+    .pwa-login__logo svg { width: 100%; height: auto; }
+    .pwa-login__title {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 32px;
+      color: var(--ig-text-primary);
+    }
+    .pwa-login__input {
+      width: 100%;
+      max-width: 320px;
+      background: var(--ig-bg-secondary);
+      border: 1px solid var(--ig-border);
+      color: var(--ig-text-primary);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .pwa-login__btn {
+      width: 100%;
+      max-width: 320px;
+      background: var(--ig-blue);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .pwa-login__error {
+      color: var(--ig-red);
+      font-size: 14px;
+      margin-top: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body data-view-mode="mobile">
+
+<!-- PWA LOGIN OVERLAY -->
+<div id="pwa-login">
+  <div class="pwa-login__logo">
+     <!-- Simple Logo Placeholder or Text -->
+     <svg viewBox="0 0 120 29" fill="#000"><text x="10" y="24" font-size="20" font-family="-apple-system,BlinkMacSystemFont" font-weight="bold">Supersnow</text></svg>
+  </div>
+  <h1 class="pwa-login__title">Acceso Cliente</h1>
+  <input type="password" id="pwa-code" class="pwa-login__input" placeholder="Código de acceso">
+  <button id="pwa-submit" class="pwa-login__btn">Entrar</button>
+  <div id="pwa-error" class="pwa-login__error">Código incorrecto. Intenta de nuevo.</div>
+</div>
+
+<div class="app-shell" style="display: none;" id="app-content">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="app-header__logo">
+        <span style="font-weight: bold; font-size: 18px;">Supersnow</span>
+      </div>
+      <div class="app-header__actions">
+        <button class="app-header__btn" id="btn-logout" aria-label="Salir" title="Cerrar sesión">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="app-main">
+    <div class="app-container">
+
+      <!-- === VIEW: FEED / HOME === -->
+      <section class="view-section" id="view-feed">
+        <div class="stories-tray no-scrollbar" id="stories-tray"></div>
+        <div class="feed-grid" id="home-feed-grid"></div>
+      </section>
+
+      <!-- === VIEW: PROFILE === -->
+      <section class="view-section active" id="view-profile">
+        <div class="profile-username-bar">
+          <h1 class="profile-username-bar__name">
+            <span id="profile-username">supersnowlatam</span>
+            <span id="profile-verified" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2L14.4 4.8L18 4L17.2 7.6L20 10L17.6 12.8L18 16.4L14.4 15.6L12 18.4L9.6 15.6L6 16.4L6.8 12.8L4 10L6.4 7.2L6 3.6L9.6 4.4Z" fill="#0095f6"/><path d="M9 12l2 2 4-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </h1>
+        </div>
+
+        <div class="profile-header">
+          <div class="profile-header__top">
+            <div class="profile-avatar">
+              <div class="profile-avatar__ring profile-avatar__ring--inactive">
+                <div class="profile-avatar__ring-inner">
+                  <img class="profile-avatar__img" id="profile-avatar-img" src="" alt="Avatar" style="display:none">
+                  <div class="profile-avatar__placeholder" id="profile-avatar-placeholder"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 21.5c0-4.142 3.806-7.5 8.5-7.5s8.5 3.358 8.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                </div>
+              </div>
+            </div>
+            <div class="profile-stats">
+              <div class="profile-stat"><span class="profile-stat__number" id="stat-posts">0</span><span class="profile-stat__label">posts</span></div>
+              <div class="profile-stat"><span class="profile-stat__number" id="stat-followers">0</span><span class="profile-stat__label">seguidores</span></div>
+              <div class="profile-stat"><span class="profile-stat__number" id="stat-following">0</span><span class="profile-stat__label">seguidos</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-bio">
+          <div class="profile-bio__name" id="profile-display-name">Tu Marca</div>
+          <div class="profile-bio__category" id="profile-category">Marca</div>
+          <div class="profile-bio__text" id="profile-bio-text"></div>
+          <a class="profile-bio__link" id="profile-website" href="#"></a>
+        </div>
+
+        <div class="profile-actions">
+           <!-- No edit buttons here -->
+           <button class="profile-btn" style="flex:1;background:var(--ig-bg-secondary);color:var(--ig-text);border:none;">Seguir</button>
+           <button class="profile-btn" style="flex:1;background:var(--ig-bg-secondary);color:var(--ig-text);border:none;">Mensaje</button>
+        </div>
+
+        <div class="profile-tabs">
+          <button class="profile-tab active" data-tab="grid" aria-label="Grid"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button class="profile-tab" data-tab="reels" aria-label="Reels"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M2.049 7.797Q2 8.373 2 9v6a7 7 0 0 0 7 7h6a7 7 0 0 0 7-7V9a7 7 0 0 0-7-7H9a7 7 0 0 0-6.951 5.797z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.032 14.051 4.165-2.404a.5.5 0 0 0 0-.866l-4.165-2.404a.5.5 0 0 0-.75.433v4.808a.5.5 0 0 0 .75.433z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+
+        <div class="profile-tab-content" id="tab-grid"><div class="feed-grid" id="feed-grid"></div></div>
+        <div class="profile-tab-content" id="tab-reels" style="display:none"><div class="feed-grid" id="reels-grid"></div></div>
+      </section>
+
+      <!-- === VIEW: POST DETAIL (MOBILE ONLY) === -->
+      <section class="view-section" id="view-post-detail">
+        <div class="post-detail-header">
+          <button class="post-detail-back" onclick="window.App.navigate('profile')">
+            <svg viewBox="0 0 24 24" width="24" height="24"><line x1="19" y1="12" x2="5" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="12 19 5 12 12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="post-detail-title">Publicaciones</span>
+          <div style="width:24px"></div>
+        </div>
+        <div class="post-detail-content" id="mobile-post-container"></div>
+      </section>
+
+      <!-- === VIEW: REEL DETAIL (MOBILE ONLY) === -->
+      <section class="view-section" id="view-reel-detail">
+        <div class="post-detail-header">
+          <button class="post-detail-back" onclick="window.App.navigate('profile')">
+            <svg viewBox="0 0 24 24" width="24" height="24"><line x1="19" y1="12" x2="5" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="12 19 5 12 12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="post-detail-title">Reels</span>
+          <div style="width:24px"></div>
+        </div>
+        <div class="post-detail-content" id="mobile-reel-container"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV (Simplified for Client) -->
+  <nav class="app-nav">
+    <div class="app-nav__inner">
+      <button class="app-nav__item" data-view="feed" aria-label="Inicio"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9.005 16.545a2.997 2.997 0 0 1 2.997-2.997A2.997 2.997 0 0 1 15 16.545V22h7V11.543L12 2 2 11.543V22h7.005z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      <button class="app-nav__item active" data-view="profile" aria-label="Perfil"><img class="app-nav__avatar" src="" alt="" style="display:none"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 21.5c0-4.142 3.806-7.5 8.5-7.5s8.5 3.358 8.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+  </nav>
+</div>
+
+<!-- STORY VIEWER -->
+<div class="story-viewer" id="story-viewer">
+  <div class="story-viewer__progress" id="story-progress"></div>
+  <div class="story-viewer__header">
+    <img class="story-viewer__user-avatar" id="story-viewer-avatar" src="" alt="">
+    <span class="story-viewer__username" id="story-viewer-username"></span>
+    <span class="story-viewer__time" id="story-viewer-time"></span>
+    <button class="story-viewer__close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="21" y1="3" x2="3" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="21" x2="3" y2="3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="story-viewer__content" id="story-viewer-media">
+    <div class="story-viewer__touch-left"></div>
+    <div class="story-viewer__touch-right"></div>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET (Comments) -->
+<div class="bottom-sheet" id="comments-bottom-sheet">
+  <div class="bottom-sheet__backdrop"></div>
+  <div class="bottom-sheet__container">
+    <div class="bottom-sheet__handle"></div>
+    <div class="bottom-sheet__header">
+      <h3 class="bottom-sheet__title">Comentarios</h3>
+    </div>
+    <div class="bottom-sheet__content" id="bottom-sheet-comments-list"></div>
+    <div class="bottom-sheet__footer">
+      <div class="comment-input-area">
+        <img src="" alt="Avatar" class="comment-input-avatar" id="sheet-comment-avatar">
+        <input type="text" placeholder="Agrega un comentario..." class="comment-input-field">
+        <button class="comment-post-btn">Publicar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- PWA Registration & Login Logic -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        console.log('Service Worker registrado:', reg.scope);
+      }).catch(err => {
+        console.error('Fallo el registro del Service Worker:', err);
+      });
+    });
+  }
+
+  const loginOverlay = document.getElementById('pwa-login');
+  const appContent = document.getElementById('app-content');
+  const submitBtn = document.getElementById('pwa-submit');
+  const inputCode = document.getElementById('pwa-code');
+  const errorMsg = document.getElementById('pwa-error');
+  const logoutBtn = document.getElementById('btn-logout');
+
+  // Hardcoded code for now
+  const CLIENT_CODE = 'supersnow';
+
+  // Check login state
+  if (localStorage.getItem('pwa_logged_in') === 'true') {
+    loginOverlay.style.display = 'none';
+    appContent.style.display = 'flex';
+  }
+
+  submitBtn.addEventListener('click', () => {
+    if (inputCode.value.toLowerCase() === CLIENT_CODE) {
+      localStorage.setItem('pwa_logged_in', 'true');
+      loginOverlay.style.opacity = '0';
+      setTimeout(() => {
+        loginOverlay.style.display = 'none';
+        appContent.style.display = 'flex';
+        // Initialize App manually if needed (app.js should handle it on DOMContentLoaded, but if it already ran, it's fine since app-content was just hidden)
+      }, 300);
+    } else {
+      errorMsg.style.display = 'block';
+    }
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    localStorage.removeItem('pwa_logged_in');
+    appContent.style.display = 'none';
+    loginOverlay.style.display = 'flex';
+    loginOverlay.style.opacity = '1';
+    inputCode.value = '';
+    errorMsg.style.display = 'none';
+  });
+</script>
+
+<!-- SCRIPTS (Without Upload module) -->
+<script src="js/utils.js"></script>
+<script src="js/supabase-client.js"></script>
+<script>
+  // Disable Upload Manager since we didn't include upload.js
+  window.UploadManager = { init: () => {} };
+</script>
+<script src="js/profile.js"></script>
+<script src="js/feed.js"></script>
+<script src="js/stories.js"></script>
+<script src="js/reels.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

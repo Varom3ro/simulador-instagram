@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Instagram — Simulador de Previsualización</title>
+  <meta name="description" content="Simulador de interfaz Instagram para previsualización de contenido de marca">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/feed.css">
+  <link rel="stylesheet" href="css/stories.css">
+  <link rel="stylesheet" href="css/reels.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-view-mode="mobile">
+<div class="app-shell">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="app-header__inner">
+      <div class="app-header__logo">
+        <svg height="29" viewBox="0 0 120 29" fill="currentColor"><text x="0" y="24" font-size="26" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica" font-style="italic" letter-spacing="-0.5">Instagram</text></svg>
+      </div>
+      <div class="app-header__actions">
+        <button class="app-header__btn" id="toggle-visitor-mode" aria-label="Modo Visita">👁️</button>
+        <button class="app-header__btn" aria-label="Notificaciones"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M16.792 3.904A4.989 4.989 0 0 1 21.5 9.122c0 3.072-2.652 4.959-5.197 7.222-2.512 2.243-3.865 3.469-4.303 3.752-.477-.309-1.834-1.532-4.303-3.752C5.141 14.072 2.5 12.167 2.5 9.122a4.989 4.989 0 0 1 4.708-5.218 4.21 4.21 0 0 1 3.675 1.941c.84 1.175.98 1.763 1.12 1.763s.278-.588 1.11-1.766a4.17 4.17 0 0 1 3.679-1.938z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <button class="app-header__btn" aria-label="Mensajes"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="22" y1="3" x2="9.218" y2="10.083" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polygon points="11.698 20.334 22 3.001 2 3.001 9.218 10.084 11.698 20.334" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="app-main">
+    <div class="app-container">
+
+      <!-- === VIEW: FEED / HOME === -->
+      <section class="view-section" id="view-feed">
+        <div class="stories-tray no-scrollbar" id="stories-tray"></div>
+        <div class="feed-grid" id="home-feed-grid"></div>
+      </section>
+
+      <!-- === VIEW: PROFILE === -->
+      <section class="view-section active" id="view-profile">
+        <div class="profile-username-bar">
+          <h1 class="profile-username-bar__name">
+            <span id="profile-username">tu_marca</span>
+            <span id="profile-verified" style="display:none"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2L14.4 4.8L18 4L17.2 7.6L20 10L17.6 12.8L18 16.4L14.4 15.6L12 18.4L9.6 15.6L6 16.4L6.8 12.8L4 10L6.4 7.2L6 3.6L9.6 4.4Z" fill="#0095f6"/><path d="M9 12l2 2 4-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </h1>
+          <div class="profile-username-bar__actions">
+            <button aria-label="Menú"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+
+        <div class="profile-header">
+          <div class="profile-header__top">
+            <div class="profile-avatar">
+              <div class="profile-avatar__ring profile-avatar__ring--inactive">
+                <div class="profile-avatar__ring-inner">
+                  <img class="profile-avatar__img" id="profile-avatar-img" src="" alt="Avatar" style="display:none">
+                  <div class="profile-avatar__placeholder" id="profile-avatar-placeholder"><svg viewBox="0 0 24 24" width="40" height="40"><circle cx="12" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 21.5c0-4.142 3.806-7.5 8.5-7.5s8.5 3.358 8.5 7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                </div>
+              </div>
+            </div>
+            <div class="profile-stats">
+              <div class="profile-stat"><span class="profile-stat__number" id="stat-posts">0</span><span class="profile-stat__label">posts</span></div>
+              <div class="profile-stat"><span class="profile-stat__number" id="stat-followers">12.5K</span><span class="profile-stat__label">seguidores</span></div>
+              <div class="profile-stat"><span class="profile-stat__number" id="stat-following">485</span><span class="profile-stat__label">seguidos</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-bio">
+          <div class="profile-bio__name" id="profile-display-name">Tu Marca</div>
+          <div class="profile-bio__category" id="profile-category">Marca</div>
+          <div class="profile-bio__text" id="profile-bio-text">Descripción de la marca
+🔗 Enlace importante</div>
+          <a class="profile-bio__link" id="profile-website" href="#">tumarca.com</a>
+        </div>
+
+        <div class="profile-actions">
+          <button class="profile-btn profile-btn--primary" id="btn-edit-profile">Editar perfil</button>
+          <button class="profile-btn profile-btn--primary" onclick="window.UploadManager?.open()">Agregar contenido</button>
+        </div>
+
+        <div class="profile-tabs">
+          <button class="profile-tab active" data-tab="grid" aria-label="Grid"><svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button class="profile-tab" data-tab="reels" aria-label="Reels"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M2.049 7.797Q2 8.373 2 9v6a7 7 0 0 0 7 7h6a7 7 0 0 0 7-7V9a7 7 0 0 0-7-7H9a7 7 0 0 0-6.951 5.797z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.032 14.051 4.165-2.404a.5.5 0 0 0 0-.866l-4.165-2.404a.5.5 0 0 0-.75.433v4.808a.5.5 0 0 0 .75.433z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+
+        <div class="profile-tab-content" id="tab-grid"><div class="feed-grid" id="feed-grid"></div></div>
+        <div class="profile-tab-content" id="tab-reels" style="display:none"><div class="feed-grid" id="reels-grid"></div></div>
+      </section>
+
+      <!-- === VIEW: SEARCH === -->
+      <section class="view-section" id="view-search">
+        <div style="padding:48px 16px;text-align:center;color:var(--ig-text-secondary);">
+          <p style="font-size:16px;">Explorar</p>
+          <p style="font-size:14px;margin-top:8px;">Vista de exploración (decorativa)</p>
+        </div>
+      </section>
+      <!-- === VIEW: POST DETAIL (MOBILE ONLY) === -->
+      <section class="view-section" id="view-post-detail">
+        <div class="post-detail-header">
+          <button class="post-detail-back" onclick="window.App.navigate('profile')">
+            <svg viewBox="0 0 24 24" width="24" height="24"><line x1="19" y1="12" x2="5" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="12 19 5 12 12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="post-detail-title">Publicaciones</span>
+          <div style="width:24px"></div>
+        </div>
+        <div class="post-detail-content" id="mobile-post-container">
+          <!-- Post content injected here by feed.js -->
+        </div>
+      </section>
+
+      <!-- === VIEW: REEL DETAIL (MOBILE ONLY) === -->
+      <section class="view-section" id="view-reel-detail">
+        <div class="post-detail-header">
+          <button class="post-detail-back" onclick="window.App.navigate('profile')">
+            <svg viewBox="0 0 24 24" width="24" height="24"><line x1="19" y1="12" x2="5" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polyline points="12 19 5 12 12 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="post-detail-title">Reels</span>
+          <div style="width:24px"></div>
+        </div>
+        <div class="post-detail-content" id="mobile-reel-container">
+          <!-- Reel content injected here by feed.js -->
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="app-nav">
+    <div class="app-nav__inner">
+      <button class="app-nav__item" data-view="feed" aria-label="Inicio"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9.005 16.545a2.997 2.997 0 0 1 2.997-2.997A2.997 2.997 0 0 1 15 16.545V22h7V11.543L12 2 2 11.543V22h7.005z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      <button class="app-nav__item" data-view="search" aria-label="Buscar"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M19 10.5A8.5 8.5 0 1 1 10.5 2a8.5 8.5 0 0 1 8.5 8.5z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.511" y1="16.511" x2="22" y2="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button class="app-nav__item" data-view="upload" aria-label="Crear"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M2 12v3.45c0 2.849.698 4.005 1.606 4.944.94.909 2.098 1.608 4.946 1.608h6.896c2.849 0 4.006-.699 4.946-1.608.908-.939 1.606-2.095 1.606-4.944V8.552c0-2.849-.698-4.006-1.606-4.945C19.454 2.7 18.296 2 15.448 2H8.552c-2.848 0-4.006.699-4.946 1.607C2.698 4.547 2 5.703 2 8.552z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="6.545" y1="12.001" x2="17.455" y2="12.001" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="6.545" x2="12" y2="17.455" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="app-nav__item" data-view="reels" aria-label="Reels"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M2.049 7.797Q2 8.373 2 9v6a7 7 0 0 0 7 7h6a7 7 0 0 0 7-7V9a7 7 0 0 0-7-7H9a7 7 0 0 0-6.951 5.797z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10.032 14.051 4.165-2.404a.5.5 0 0 0 0-.866l-4.165-2.404a.5.5 0 0 0-.75.433v4.808a.5.5 0 0 0 .75.433z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button class="app-nav__item active" data-view="profile" aria-label="Perfil"><img class="app-nav__avatar" src="" alt="" style="display:none"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 21.5c0-4.142 3.806-7.5 8.5-7.5s8.5 3.358 8.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+  </nav>
+</div>
+
+<!-- POST DETAIL MODAL -->
+<div class="post-modal" id="post-modal">
+  <button class="post-modal__close" id="btn-close-post" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="21" y1="3" x2="3" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="21" x2="3" y2="3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div class="post-modal__container">
+    <!-- LEFT SIDE: MEDIA -->
+    <div class="post-modal__left">
+      <div class="post-modal__media">
+        <div id="post-modal-media-container" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+        <button class="post-modal__carousel-prev" id="post-modal-prev" style="display:none"><svg viewBox="0 0 24 24" width="16" height="16"><polyline points="16 3 7 12 16 21" fill="none" stroke="#262626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="post-modal__carousel-next" id="post-modal-next" style="display:none"><svg viewBox="0 0 24 24" width="16" height="16"><polyline points="8 3 17 12 8 21" fill="none" stroke="#262626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="post-modal__dots" id="post-modal-dots" style="display:none"></div>
+      </div>
+    </div>
+    <!-- RIGHT SIDE: SIDEBAR -->
+    <div class="post-modal__right">
+      <div class="post-modal__header">
+        <div class="post-modal__user-info">
+          <img class="post-modal__avatar" id="post-modal-avatar" src="" alt="">
+          <div>
+            <strong id="post-modal-username"></strong>
+            <div id="post-modal-audio" style="font-size:12px;color:var(--ig-text-secondary);margin-top:2px;display:none;">Audio original</div>
+          </div>
+        </div>
+        <button class="post-modal__more">•••</button>
+      </div>
+      
+      <div class="post-modal__comments-scroll">
+        <div class="post-modal__caption-row">
+          <img class="post-modal__avatar" id="post-modal-caption-avatar" src="" alt="">
+          <div class="post-modal__caption" id="post-modal-caption"></div>
+        </div>
+      </div>
+
+      <div class="post-modal__footer">
+        <div class="post-modal__actions">
+          <button class="post-modal__action" id="post-modal-like-btn" aria-label="Me gusta"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M16.792 3.904A4.989 4.989 0 0 1 21.5 9.122c0 3.072-2.652 4.959-5.197 7.222-2.512 2.243-3.865 3.469-4.303 3.752-.477-.309-1.834-1.532-4.303-3.752C5.141 14.072 2.5 12.167 2.5 9.122a4.989 4.989 0 0 1 4.708-5.218 4.21 4.21 0 0 1 3.675 1.941c.84 1.175.98 1.763 1.12 1.763s.278-.588 1.11-1.766a4.17 4.17 0 0 1 3.679-1.938z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button class="post-modal__action" aria-label="Comentar"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+          <button class="post-modal__action" aria-label="Compartir"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="22" y1="3" x2="9.218" y2="10.083" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polygon points="11.698 20.334 22 3.001 2 3.001 9.218 10.084 11.698 20.334" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+          <button class="post-modal__action post-modal__action--save" aria-label="Guardar"><svg viewBox="0 0 24 24" width="24" height="24"><polygon points="20 21 12 13.44 4 21 4 3 20 3 20 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="post-modal__action" id="post-modal-edit-btn" aria-label="Editar" style="margin-left:8px;"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="post-modal__action" id="post-modal-delete-btn" aria-label="Eliminar" style="margin-left:8px;color:var(--ig-red)"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="post-modal__likes" id="post-modal-likes">0 Me gusta</div>
+        <div class="post-modal__timestamp" id="post-modal-time"></div>
+        <div class="post-modal__add-comment">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M15.83 10.997a1.167 1.167 0 1 0 1.167 1.167 1.167 1.167 0 0 0-1.167-1.167Zm-6.5 1.167a1.167 1.167 0 1 0-1.166 1.167 1.167 1.167 0 0 0 1.166-1.167Zm5.163 3.24a3.406 3.406 0 0 1-4.982.007 1 1 0 1 0-1.557 1.256 5.397 5.397 0 0 0 8.09-.036 1 1 0 0 0-1.55-1.227ZM12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2Zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8Z" fill="currentColor"/></svg>
+          <input type="text" placeholder="Agrega un comentario...">
+          <button>Publicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- UPLOAD MODAL -->
+<div class="upload-modal" id="upload-modal">
+  <div class="upload-modal__header">
+    <button id="btn-close-upload" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="21" y1="3" x2="3" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="21" x2="3" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <h2>Nuevo contenido</h2>
+    <div style="width:24px"></div>
+  </div>
+  <div class="upload-modal__body">
+    <div class="upload-type-selector">
+      <button class="upload-type-btn active" data-type="post">Post</button>
+      <button class="upload-type-btn" data-type="story">Story</button>
+      <button class="upload-type-btn" data-type="reel">Reel</button>
+    </div>
+    <div class="upload-dropzone" id="upload-dropzone">
+      <div class="upload-dropzone__icon"><svg viewBox="0 0 24 24" width="48" height="48"><path d="M22 16V8a2 2 0 0 0-2-2h-3.17l-1.24-1.35A1.99 1.99 0 0 0 14.12 4H9.88c-.56 0-1.1.24-1.47.65L7.17 6H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div>
+      <p class="upload-dropzone__text">Arrastra archivos aquí</p>
+      <p class="upload-dropzone__hint">JPG, PNG, WebP, MP4, WebM</p>
+      <button class="upload-dropzone__btn" id="upload-select-btn">Seleccionar archivos</button>
+    </div>
+    <input type="file" id="upload-file-input" class="visually-hidden" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+    <div class="upload-preview-grid" id="upload-preview-grid" style="display:none"></div>
+    <div id="upload-thumbnail-section" style="display:none; margin: 16px 0; background: var(--ig-hover); padding: 12px; border-radius: 8px;">
+      <p style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--ig-text);">Portada del video (Reel/Post)</p>
+      <div style="display: flex; gap: 12px; align-items: center;">
+         <img id="upload-thumbnail-preview" src="" alt="Portada" style="width: 60px; height: 80px; object-fit: cover; border-radius: 4px; display: none; border: 1px solid var(--ig-border);">
+         <button id="btn-upload-thumbnail" class="profile-edit-save" style="background: transparent; color: var(--ig-text); border: 1px solid var(--ig-border); flex: 1; padding: 8px;">Cambiar Portada</button>
+         <input type="file" id="input-upload-thumbnail" class="visually-hidden" accept="image/jpeg,image/png,image/webp">
+      </div>
+    </div>
+    <textarea class="upload-caption" id="upload-caption" placeholder="Escribe un caption..." maxlength="2200"></textarea>
+    <button class="upload-submit" id="upload-submit" disabled>Publicar en simulador</button>
+  </div>
+</div>
+
+<!-- PROFILE EDIT MODAL -->
+<div class="profile-edit-modal" id="profile-edit-modal">
+  <div class="profile-edit-modal__header">
+    <button id="btn-close-edit" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="21" y1="3" x2="3" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="21" x2="3" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <h2>Editar perfil</h2>
+    <div style="width:24px"></div>
+  </div>
+  <div class="profile-edit-modal__body">
+    <div class="profile-edit-avatar-section">
+      <img id="edit-avatar-preview" src="" alt="Avatar" style="display:none">
+      <button id="btn-change-avatar">Cambiar foto</button>
+      <input type="file" id="input-avatar" class="visually-hidden" accept="image/*">
+    </div>
+    <div class="profile-edit-field"><label>Usuario</label><input id="edit-username" type="text"></div>
+    <div class="profile-edit-field"><label>Nombre</label><input id="edit-display-name" type="text"></div>
+    <div class="profile-edit-field"><label>Categoría</label><input id="edit-category" type="text"></div>
+    <div class="profile-edit-field"><label>Bio</label><textarea id="edit-bio" maxlength="150"></textarea></div>
+    <div class="profile-edit-field"><label>Sitio web</label><input id="edit-website" type="text"></div>
+    <div class="profile-edit-field"><label>Seguidores</label><input id="edit-followers" type="number"></div>
+    <div class="profile-edit-field"><label>Seguidos</label><input id="edit-following" type="number"></div>
+    <div class="profile-edit-field" style="display:flex;align-items:center;gap:8px"><input id="edit-verified" type="checkbox"><label style="margin:0" for="edit-verified">Cuenta verificada</label></div>
+    <button class="profile-edit-save" id="btn-save-profile">Guardar</button>
+  </div>
+</div>
+
+<!-- POST EDIT MODAL -->
+<div class="modal" id="edit-post-modal">
+  <div class="modal__container" style="max-width: 700px; width: 90%; height: auto; flex-direction: column;">
+    <div class="upload-modal__header">
+      <button id="btn-close-edit-post" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="21" y1="3" x2="3" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="21" x2="3" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <h2>Editar publicación</h2>
+      <div style="width:24px"></div>
+    </div>
+    <div class="upload-modal__body" style="padding: 24px;">
+      <div class="profile-edit-field">
+        <label>Caption</label>
+        <textarea id="edit-post-caption" class="upload-caption" style="min-height: 180px;"></textarea>
+      </div>
+      <div class="profile-edit-field">
+        <label>Likes</label>
+        <input id="edit-post-likes" type="number" min="0">
+      </div>
+      <div class="profile-edit-field">
+        <label>Fecha de publicación</label>
+        <input id="edit-post-date" type="datetime-local">
+      </div>
+      <button class="upload-submit" id="btn-save-post-edit" style="margin-top: 10px;">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- STORY VIEWER -->
+<div class="story-viewer" id="story-viewer">
+  <div class="story-viewer__progress" id="story-progress"></div>
+  <div class="story-viewer__header">
+    <img class="story-viewer__user-avatar" id="story-viewer-avatar" src="" alt="">
+    <span class="story-viewer__username" id="story-viewer-username"></span>
+    <span class="story-viewer__time" id="story-viewer-time"></span>
+    <button class="story-viewer__close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="21" y1="3" x2="3" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="21" x2="3" y2="3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="story-viewer__content" id="story-viewer-media">
+    <div class="story-viewer__touch-left"></div>
+    <div class="story-viewer__touch-right"></div>
+  </div>
+</div>
+
+<!-- REELS VIEWER -->
+<div class="reels-container" id="reels-container">
+  <div class="reels-header">
+    <button class="reels-header__back" id="reels-back-btn"><svg viewBox="0 0 24 24" width="24" height="24"><polyline points="16 3 7 12 16 21" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="reels-header__title">Reels</span>
+    <div style="width:24px"></div>
+  </div>
+  <div class="reels-viewport no-scrollbar" id="reels-viewport"></div>
+</div>
+
+<!-- REEL DETAIL MODAL -->
+<div class="post-modal reel-modal" id="reel-modal">
+  <button class="post-modal__close" id="btn-close-reel" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="21" y1="3" x2="3" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="21" x2="3" y2="3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div class="post-modal__container reel-modal__container">
+    <!-- LEFT: VIDEO/IMAGE -->
+    <div class="post-modal__left reel-modal__left">
+      <div class="post-modal__media reel-modal__media" id="reel-modal-media"></div>
+    </div>
+    <!-- RIGHT: INFO PANEL -->
+    <div class="post-modal__right">
+      <div class="post-modal__header">
+        <div class="post-modal__user-info">
+          <img class="post-modal__avatar" id="reel-modal-avatar" src="" alt="">
+          <div>
+            <strong id="reel-modal-username"></strong>
+            <div id="reel-modal-audio" style="font-size:12px;color:var(--ig-text-secondary);margin-top:2px;">Audio original</div>
+          </div>
+        </div>
+        <button class="post-modal__more">•••</button>
+      </div>
+
+      <div class="post-modal__comments-scroll">
+        <div class="post-modal__caption-row">
+          <img class="post-modal__avatar" id="reel-modal-caption-avatar" src="" alt="">
+          <div class="post-modal__caption" id="reel-modal-caption"></div>
+        </div>
+      </div>
+
+      <div class="post-modal__footer">
+        <div class="post-modal__actions">
+          <button class="post-modal__action" id="reel-modal-like-btn" aria-label="Me gusta"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M16.792 3.904A4.989 4.989 0 0 1 21.5 9.122c0 3.072-2.652 4.959-5.197 7.222-2.512 2.243-3.865 3.469-4.303 3.752-.477-.309-1.834-1.532-4.303-3.752C5.141 14.072 2.5 12.167 2.5 9.122a4.989 4.989 0 0 1 4.708-5.218 4.21 4.21 0 0 1 3.675 1.941c.84 1.175.98 1.763 1.12 1.763s.278-.588 1.11-1.766a4.17 4.17 0 0 1 3.679-1.938z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button class="post-modal__action" aria-label="Comentar"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+          <button class="post-modal__action" aria-label="Compartir"><svg viewBox="0 0 24 24" width="24" height="24"><line x1="22" y1="3" x2="9.218" y2="10.083" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><polygon points="11.698 20.334 22 3.001 2 3.001 9.218 10.084 11.698 20.334" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+          <button class="post-modal__action post-modal__action--save" aria-label="Guardar"><svg viewBox="0 0 24 24" width="24" height="24"><polygon points="20 21 12 13.44 4 21 4 3 20 3 20 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="post-modal__action" id="reel-modal-edit-btn" aria-label="Editar" style="margin-left:8px;"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="post-modal__action" id="reel-modal-delete-btn" aria-label="Eliminar" style="margin-left:8px;color:var(--ig-red)"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="post-modal__likes" id="reel-modal-likes">0 Me gusta</div>
+        <div class="post-modal__timestamp" id="reel-modal-time"></div>
+        <div class="post-modal__add-comment">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M15.83 10.997a1.167 1.167 0 1 0 1.167 1.167 1.167 1.167 0 0 0-1.167-1.167Zm-6.5 1.167a1.167 1.167 0 1 0-1.166 1.167 1.167 1.167 0 0 0 1.166-1.167Zm5.163 3.24a3.406 3.406 0 0 1-4.982.007 1 1 0 1 0-1.557 1.256 5.397 5.397 0 0 0 8.09-.036 1 1 0 0 0-1.55-1.227ZM12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2Zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8Z" fill="currentColor"/></svg>
+          <input type="text" placeholder="Agrega un comentario...">
+          <button>Publicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- VIEW MODE TOGGLE (Floating) -->
+<div class="view-mode-toggle" id="view-mode-toggle">
+  <!-- Theme Toggle --><!-- BOTTOM SHEET (Comments) -->
+<div class="bottom-sheet" id="comments-bottom-sheet">
+  <div class="bottom-sheet__backdrop"></div>
+  <div class="bottom-sheet__container">
+    <div class="bottom-sheet__handle"></div>
+    <div class="bottom-sheet__header">
+      <h3 class="bottom-sheet__title">Comentarios</h3>
+    </div>
+    <div class="bottom-sheet__content" id="bottom-sheet-comments-list">
+      <!-- Comentarios inyectados -->
+    </div>
+    <div class="bottom-sheet__footer">
+      <div class="comment-input-area">
+        <img src="" alt="Avatar" class="comment-input-avatar" id="sheet-comment-avatar">
+        <input type="text" placeholder="Agrega un comentario..." class="comment-input-field">
+        <button class="comment-post-btn">Publicar</button>
+      </div>
+    </div>
+  </div>
+</div>
+  <button class="theme-btn active" data-theme="dark" title="Modo Oscuro">🌙</button>
+  <button class="theme-btn" data-theme="light" title="Modo Claro">☀️</button>
+  <div style="width:1px;height:24px;background:var(--ig-border);margin:0 8px;"></div>
+  <!-- Device Toggle -->
+  <button class="toggle-btn active" data-mode="mobile" title="Modo Móvil">📱</button>
+  <button class="toggle-btn" data-mode="web" title="Modo Web">💻</button>
+  <div style="width:1px;height:24px;background:var(--ig-border);margin:0 8px;"></div>
+  <!-- Visitor Mode Toggle -->
+  <button class="toggle-btn" id="visitor-mode-btn" title="Modo Espejo (Cliente)">👁️</button>
+</div>
+
+<!-- SCRIPTS -->
+<script src="js/utils.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/feed.js"></script>
+<script src="js/stories.js"></script>
+<script src="js/reels.js"></script>
+<script src="js/upload.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
